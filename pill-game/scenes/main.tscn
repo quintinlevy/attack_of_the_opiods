@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://vpox5ag2ttq2"]
+
+[ext_resource type="Script" uid="uid://dvqaxqm75n5tv" path="res://scripts/main.gd" id="1_o5qli"]
+[ext_resource type="PackedScene" uid="uid://cucu868gdshvv" path="res://scenes/pill.tscn" id="2_sugp2"]
+[ext_resource type="PackedScene" uid="uid://ugshhnosoohx" path="res://scenes/cpu.tscn" id="3_jyhfs"]
+
+[sub_resource type="Environment" id="Environment_0wfyh"]
+background_mode = 1
+background_color = Color(0.10552206, 0.10552206, 0.10552206, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sugp2"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.31323242
+
+[node name="main" type="Node3D" unique_id=363449109]
+script = ExtResource("1_o5qli")
+table_top_ycord = 0.5
+pill_scene = ExtResource("2_sugp2")
+cpu_scene = ExtResource("3_jyhfs")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1808437246]
+environment = SubResource("Environment_0wfyh")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=927970200]
+transform = Transform3D(1, 0, 0, 0, 0.5212362, 0.8534126, 0, -0.8534124, 0.5212362, 0, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1754267972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5355668, 1.3708713)
+
+[node name="Table" type="MeshInstance3D" parent="." unique_id=299146872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007233262, 0)
+mesh = SubResource("CylinderMesh_sugp2")

@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://cucu868gdshvv"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_bx1fy"]
+
+[node name="Pill" type="MeshInstance3D" unique_id=1484193588]
+transform = Transform3D(-5.6824785e-09, -0.12999995, 0, 0.12999995, -5.6824785e-09, 0, 0, 0, 0.12999994, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_bx1fy")

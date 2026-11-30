@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cefj48ebccj13"]
+
+[ext_resource type="Script" uid="uid://2fcuefuohsdl" path="res://tests/rules_sandbox.gd" id="1_sandbox"]
+
+[node name="RulesSandbox" type="Node" unique_id=321730468]
+script = ExtResource("1_sandbox")

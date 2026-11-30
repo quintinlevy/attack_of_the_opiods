@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GameConfig" format=3]
+
+[ext_resource type="Script" path="res://core/data/game_config.gd" id="1_cfg"]
+[ext_resource type="Script" path="res://core/data/pill_type.gd" id="2_pill"]
+[ext_resource type="Resource" path="res://data/pill_types/red.tres" id="3_red"]
+[ext_resource type="Resource" path="res://data/pill_types/blue.tres" id="4_blue"]
+[ext_resource type="Resource" path="res://data/pill_types/green.tres" id="5_green"]
+[ext_resource type="Resource" path="res://data/pill_types/yellow.tres" id="6_yellow"]
+[ext_resource type="Resource" path="res://data/rules/default_rules.tres" id="7_rules"]
+
+[resource]
+script = ExtResource("1_cfg")
+cpu_count = 2
+player_name = "You"
+cpu_name_format = "CPU %d"
+available_pill_types = Array[ExtResource("2_pill")]([ExtResource("3_red"), ExtResource("4_blue"), ExtResource("5_green"), ExtResource("6_yellow")])
+rules = ExtResource("7_rules")
+rng_seed = 0

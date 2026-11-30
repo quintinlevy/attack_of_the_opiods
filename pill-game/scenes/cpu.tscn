@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://ugshhnosoohx"]
+
+[ext_resource type="Texture2D" uid="uid://tqb5fnow4xhs" path="res://icon.svg" id="1_5i68j"]
+
+[node name="CPU" type="Sprite3D" unique_id=284304730]
+billboard = 2
+texture = ExtResource("1_5i68j")

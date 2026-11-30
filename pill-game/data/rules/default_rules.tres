@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RuleSet" format=3]
+
+[ext_resource type="Script" path="res://core/data/rule_set.gd" id="1_rules"]
+[ext_resource type="Script" path="res://core/data/sanity_ability.gd" id="2_ability"]
+[ext_resource type="Resource" path="res://data/sanity/peek.tres" id="3_peek"]
+[ext_resource type="Resource" path="res://data/sanity/reroll.tres" id="4_reroll"]
+[ext_resource type="Resource" path="res://data/sanity/swap.tres" id="5_swap"]
+
+[resource]
+script = ExtResource("1_rules")
+wilds_enabled = false
+scoring_mode = 1
+points_to_win = 30
+starting_hand_size = 3
+max_hand_size = 5
+hand_growth_thresholds = Array[int]([8, 16])
+starting_sanity = 10
+max_sanity = 10
+sanity_regain_winner = 1
+sanity_regain_others = 2
+abilities = Array[ExtResource("2_ability")]([ExtResource("3_peek"), ExtResource("4_reroll"), ExtResource("5_swap")])
+pill_change_threshold = 4
+pill_change_chance = 0.25
+blackout_threshold = 2
+blackout_chance = 0.4
+forced_answer_threshold = 2
+forced_answer_chance = 0.1

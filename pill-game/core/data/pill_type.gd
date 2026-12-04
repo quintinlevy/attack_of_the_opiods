@@ -12,6 +12,9 @@ extends Resource
 @export var display_name: String = ""
 ## Color used to tint the pill mesh.
 @export var color: Color = Color.WHITE
+## Picture used for this pill in the UI (bid board, pill tray). Without one,
+## a rounded bar in `color` is drawn instead.
+@export var icon: Texture2D
 ## Wild pills can stand in for any color, but only when the RuleSet turns wilds on.
 ## Bids never include a count for the wild color itself.
 @export var is_wild: bool = false

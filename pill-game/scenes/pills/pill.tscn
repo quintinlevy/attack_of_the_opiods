@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/pills/pill.gd" id="1_pill"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_pill"]
+radius = 0.025
+height = 0.1
+
+[node name="Pill" type="MeshInstance3D"]
+mesh = SubResource("CapsuleMesh_pill")
+script = ExtResource("1_pill")

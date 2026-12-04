@@ -1,7 +1,31 @@
 [gd_scene format=3 uid="uid://ugshhnosoohx"]
 
-[ext_resource type="Texture2D" uid="uid://tqb5fnow4xhs" path="res://icon.svg" id="1_5i68j"]
+[ext_resource type="Script" path="res://scenes/characters/cpu_character.gd" id="1_cpu"]
+[ext_resource type="Script" path="res://scenes/highlight/highlightable.gd" id="3_highlight"]
+[ext_resource type="Texture2D" path="res://assets/CPU/CPU_body_sprite.png" id="4_body"]
+[ext_resource type="Texture2D" path="res://assets/CPU/CPU_head_normal_sprite.png" id="5_normal"]
+[ext_resource type="Texture2D" path="res://assets/CPU/CPU_head_beard_sprite.png" id="6_beard"]
+[ext_resource type="Texture2D" path="res://assets/CPU/CPU_head_puffy_sprite.png" id="7_puffy"]
+[ext_resource type="Texture2D" path="res://assets/CPU/CPU_head_smile_sprite.png" id="8_smile"]
+[ext_resource type="Texture2D" path="res://assets/CPU_head_sad_sprite.png" id="10_sad"]
 
 [node name="CPU" type="Sprite3D" unique_id=284304730]
-billboard = 2
-texture = ExtResource("1_5i68j")
+pixel_size = 0.0075
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("4_body")
+script = ExtResource("1_cpu")
+head_textures = Array[Texture2D]([ExtResource("5_normal"), ExtResource("6_beard"), ExtResource("7_puffy"), ExtResource("8_smile"), ExtResource("10_sad")])
+
+[node name="Highlightable" type="Node" parent="."]
+script = ExtResource("3_highlight")
+
+[node name="Head" type="Sprite3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.01)
+pixel_size = 0.0075
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("5_normal")
+
+[node name="Highlightable" type="Node" parent="Head"]
+script = ExtResource("3_highlight")

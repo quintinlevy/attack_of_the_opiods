@@ -1,23 +1,32 @@
 [gd_scene format=3 uid="uid://vpox5ag2ttq2"]
 
 [ext_resource type="Script" uid="uid://dvqaxqm75n5tv" path="res://scripts/main.gd" id="1_o5qli"]
-[ext_resource type="PackedScene" uid="uid://cucu868gdshvv" path="res://scenes/pill.tscn" id="2_sugp2"]
 [ext_resource type="PackedScene" uid="uid://ugshhnosoohx" path="res://scenes/cpu.tscn" id="3_jyhfs"]
+[ext_resource type="Script" uid="uid://c2k1lhlnt2yqw" path="res://scenes/camera/seated_camera.gd" id="4_seatcam"]
+[ext_resource type="Script" uid="uid://w3kbsyth0rg0" path="res://scenes/table/table_seating.gd" id="5_seating"]
+[ext_resource type="PackedScene" path="res://scenes/pills/pill.tscn" id="6_pill"]
+[ext_resource type="Script" uid="uid://dnkddypa1i25v" path="res://scenes/match/match_runner.gd" id="7_runner"]
+[ext_resource type="Script" uid="uid://khcdj5qeb3ig" path="res://scenes/highlight/look_picker.gd" id="8_picker"]
+[ext_resource type="Script" uid="uid://bexaxqvukhqdv" path="res://ui/crosshair.gd" id="9_crosshair"]
+[ext_resource type="Script" uid="uid://cs8jkj8rof0aw" path="res://scenes/interaction/seat_interaction.gd" id="10_interact"]
+[ext_resource type="PackedScene" path="res://scenes/table/bid_sign.tscn" id="11_sign"]
+[ext_resource type="PackedScene" path="res://ui/hud/pill_tray.tscn" id="12_tray"]
+[ext_resource type="PackedScene" path="res://ui/hud/resource_bar.tscn" id="13_bar"]
+[ext_resource type="Script" uid="uid://cyd1r6scu8itm" path="res://scenes/interaction/bid_editor.gd" id="14_bideditor"]
+[ext_resource type="PackedScene" path="res://scenes/room/room.tscn" id="15_room"]
+[ext_resource type="Script" path="res://scenes/match/table_match_view.gd" id="16_view"]
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 1
 background_color = Color(0.10552206, 0.10552206, 0.10552206, 1)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_sugp2"]
-top_radius = 1.0
-bottom_radius = 1.0
+top_radius = 0.75
+bottom_radius = 0.75
 height = 0.31323242
 
 [node name="main" type="Node3D" unique_id=363449109]
 script = ExtResource("1_o5qli")
-table_top_ycord = 0.5
-pill_scene = ExtResource("2_sugp2")
-cpu_scene = ExtResource("3_jyhfs")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1808437246]
 environment = SubResource("Environment_0wfyh")
@@ -25,9 +34,68 @@ environment = SubResource("Environment_0wfyh")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=927970200]
 transform = Transform3D(1, 0, 0, 0, 0.5212362, 0.8534126, 0, -0.8534124, 0.5212362, 0, 0, 0)
 
+[node name="Room" parent="." instance=ExtResource("15_room")]
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1754267972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5355668, 1.3708713)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 1.37)
+script = ExtResource("4_seatcam")
+
+[node name="LookPicker" type="Node" parent="Camera3D" unique_id=1543944245]
+script = ExtResource("8_picker")
+
+[node name="CameraHUD" type="CanvasLayer" parent="Camera3D" unique_id=640440466]
+
+[node name="ResourceBar" parent="Camera3D/CameraHUD" unique_id=2063606821 instance=ExtResource("13_bar")]
+anchors_preset = 0
+
+[node name="PillTray" parent="Camera3D/CameraHUD" unique_id=335246692 node_paths=PackedStringArray("seating") instance=ExtResource("12_tray")]
+custom_minimum_size = Vector2(220, 64)
+seating = NodePath("../../../TableSeating")
 
 [node name="Table" type="MeshInstance3D" parent="." unique_id=299146872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007233262, 0)
 mesh = SubResource("CylinderMesh_sugp2")
+
+[node name="TableSeating" type="Node3D" parent="." unique_id=1892029710 node_paths=PackedStringArray("table", "player_camera")]
+script = ExtResource("5_seating")
+table = NodePath("../Table")
+pill_scene = ExtResource("6_pill")
+bid_sign_scene = ExtResource("11_sign")
+character_scene = ExtResource("3_jyhfs")
+player_camera = NodePath("../Camera3D")
+
+[node name="MatchRunner" type="Node" parent="." unique_id=595720747]
+script = ExtResource("7_runner")
+print_events = true
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=887012567]
+
+[node name="Crosshair" type="Control" parent="HUD" unique_id=692657578]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_crosshair")
+
+[node name="SeatInteraction" type="Node" parent="." unique_id=937291055 node_paths=PackedStringArray("look_picker", "camera", "hud")]
+script = ExtResource("10_interact")
+look_picker = NodePath("../Camera3D/LookPicker")
+camera = NodePath("../Camera3D")
+hud = NodePath("../HUD")
+
+[node name="BidEditor" type="Node" parent="." unique_id=1200798894 node_paths=PackedStringArray("look_picker", "camera")]
+script = ExtResource("14_bideditor")
+look_picker = NodePath("../Camera3D/LookPicker")
+camera = NodePath("../Camera3D")
+
+[node name="TableMatchView" type="Node" parent="." node_paths=PackedStringArray("runner", "seating", "bid_editor", "seat_interaction", "sanity_bar", "hud")]
+script = ExtResource("16_view")
+runner = NodePath("../MatchRunner")
+seating = NodePath("../TableSeating")
+bid_editor = NodePath("../BidEditor")
+seat_interaction = NodePath("../SeatInteraction")
+sanity_bar = NodePath("../Camera3D/CameraHUD/ResourceBar")
+hud = NodePath("../HUD")

@@ -9,15 +9,14 @@ extends Control
 ## selected either.
 
 ##
-## The screen never decides rules itself. It asks MatchController (is this bid
-## legal? whose answer is it?), tells it what the player did, and redraws when the
-## controller's signals say something happened.
+## The screen never decides rules itself and never plays the CPUs. The
+## MatchRunner child runs the match (settings like CPU think time live there);
+## this screen tells the runner what the player did, asks the MatchController
+## questions (is this bid legal?), and redraws when its signals say something
+## happened.
 
-@export var config: GameConfig = preload("res://data/game_config.tres")
-## Pause before each CPU bid, so you can follow what's happening.
-@export var cpu_think_seconds: float = 0.9
-## Pause before each CPU answers a bid ("Seems Legit" or "LIAR!").
-@export var cpu_response_seconds: float = 0.6
+## The runner that plays the match. The 3D table uses the same runner.
+@export var runner: MatchRunner
 ## How many recent events the log keeps on screen.
 @export var log_line_count: int = 12
 @export var swatch_size: Vector2 = Vector2(22, 22)
@@ -25,7 +24,6 @@ extends Control
 @export var hidden_pill_color: Color = Color(0.3, 0.3, 0.3)
 
 var _match: MatchController
-var _brain := CpuBrain.new()
 ## The bid the player is putting together with the + and - buttons.
 var _draft: Array[int] = []
 var _log: PackedStringArray = []
@@ -52,13 +50,14 @@ var _log_label: Label
 
 func _ready() -> void:
 	_build_ui()
-	_start_match()
+	runner.match_started.connect(_on_match_started)
 
 
 # --- Match wiring -------------------------------------------------------------
 
-func _start_match() -> void:
-	_match = MatchController.new(config)
+## The runner made a new match; listen to it before its first round starts.
+func _on_match_started(controller: MatchController) -> void:
+	_match = controller
 	_match.round_started.connect(_on_round_started)
 	_match.turn_started.connect(_on_turn_started)
 	_match.bid_made.connect(_on_bid_made)
@@ -76,32 +75,28 @@ func _start_match() -> void:
 	_match.match_won.connect(_on_match_won)
 	_log.clear()
 	_build_bid_builder()
-	_match.start_match()
-	# Ability buttons name the opponents, who exist once the match has started.
-	_build_ability_buttons()
-	_refresh()
+	_ability_buttons.clear()
 
 
 func _on_round_started(round_number: int) -> void:
+	# Ability buttons name the opponents, who exist once the match has started.
+	if _ability_buttons.is_empty():
+		_build_ability_buttons()
 	_add_log("--- Round %d: %d pills each ---" % [round_number, _match.hand_size])
 
 
 func _on_turn_started(contender: Contender) -> void:
 	_reset_draft()
 	_refresh()
-	if contender.is_cpu:
-		_run_cpu_turn(contender)
-	elif not _plus_buttons.is_empty():
+	if runner.is_players_turn() and not _plus_buttons.is_empty():
 		_plus_buttons[0].grab_focus()
 
 
-## Someone must answer the bid. CPUs think for a moment; for you, the
-## Seems Legit / LIAR! buttons light up.
-func _on_response_requested(contender: Contender) -> void:
+## Someone must answer the bid. If it's you, the Seems Legit / LIAR! buttons
+## light up (the runner handles CPUs).
+func _on_response_requested(_contender: Contender) -> void:
 	_refresh()
-	if contender.is_cpu:
-		_run_cpu_response(contender)
-	else:
+	if runner.is_players_answer():
 		_legit_button.grab_focus()
 
 
@@ -174,43 +169,6 @@ func _on_match_won(winner: Contender) -> void:
 	_next_button.grab_focus()
 
 
-## Wait a moment, then let the CPU brain pick a bid.
-func _run_cpu_turn(cpu: Contender) -> void:
-	var match_at_start := _match
-	await get_tree().create_timer(cpu_think_seconds).timeout
-	# Things may have changed while we waited (e.g. a new match was started).
-	if _match != match_at_start or _match.phase != MatchController.Phase.BIDDING \
-			or _match.get_current_contender() != cpu:
-		return
-	# Maybe spend sanity first, then pause again so you can see what happened.
-	var plan := _brain.choose_ability(_match, cpu)
-	if not plan.is_empty():
-		_match.use_ability(plan.ability, plan.target)
-		await get_tree().create_timer(cpu_think_seconds).timeout
-		if _match != match_at_start or _match.phase != MatchController.Phase.BIDDING \
-				or _match.get_current_contender() != cpu:
-			return
-	var counts := _brain.choose_bid(_match, cpu)
-	if counts.is_empty() or not _match.make_bid(counts):
-		_match.call_liar()  # Every raise would claim more pills than exist.
-
-
-## Wait a moment, then let the CPU brain answer the bid.
-func _run_cpu_response(cpu: Contender) -> void:
-	var match_at_start := _match
-	await get_tree().create_timer(cpu_response_seconds).timeout
-	if _match != match_at_start or _match.get_current_responder() != cpu:
-		return
-	if _match.forced_answer == MatchController.ForcedAnswer.LIAR:
-		_match.call_liar()
-	elif _match.forced_answer == MatchController.ForcedAnswer.SEEMS_LEGIT:
-		_match.say_seems_legit()
-	elif _brain.wants_to_call_liar(_match, cpu):
-		_match.call_liar()
-	else:
-		_match.say_seems_legit()
-
-
 # --- Player actions -----------------------------------------------------------
 
 func _reset_draft() -> void:
@@ -225,44 +183,37 @@ func _change_draft(index: int, amount: int) -> void:
 
 
 func _on_bid_pressed() -> void:
-	_match.make_bid(_draft)
+	runner.player_bid(_draft)
 
 
-## If your answer was forced, both buttons say the same thing and do the same thing.
+## If your answer was forced, both buttons give the forced answer (the runner
+## takes care of that).
 func _on_legit_pressed() -> void:
-	if _match.forced_answer == MatchController.ForcedAnswer.LIAR:
-		_match.call_liar()
-	else:
-		_match.say_seems_legit()
+	runner.player_seems_legit()
 
 
 func _on_liar_pressed() -> void:
-	if _match.phase == MatchController.Phase.RESPONDING \
-			and _match.forced_answer == MatchController.ForcedAnswer.SEEMS_LEGIT:
-		_match.say_seems_legit()
-	else:
-		_match.call_liar()
+	runner.player_call_liar()
 
 
 func _on_ability_pressed(ability: SanityAbility, target: Contender) -> void:
-	_match.use_ability(ability, target)
+	runner.player_use_ability(ability, target)
 
 
 func _on_next_pressed() -> void:
-	if _match.phase == MatchController.Phase.MATCH_OVER:
-		_start_match()
-	else:
-		_match.start_next_round()
+	runner.next_round()
 
 
 # --- Drawing ------------------------------------------------------------------
 
 ## Redraw everything from the match state. Cheap enough to call after any change.
 func _refresh() -> void:
+	if _match == null or _match.contenders.is_empty():
+		return
 	var current := _match.get_current_contender()
 	var responder := _match.get_current_responder()
-	var players_turn := _match.phase == MatchController.Phase.BIDDING and not current.is_cpu
-	var players_answer := responder != null and not responder.is_cpu
+	var players_turn := runner.is_players_turn()
+	var players_answer := runner.is_players_answer()
 	var revealed := _match.phase == MatchController.Phase.ROUND_OVER \
 			or _match.phase == MatchController.Phase.MATCH_OVER
 
@@ -297,7 +248,7 @@ func _refresh() -> void:
 			if contender.is_cpu and not revealed:
 				# Hidden, unless YOU peeked at this pill (as it looked back then).
 				color = hidden_pill_color
-				for entry in _match.get_peeks_by(_match.contenders[0]):
+				for entry in _match.get_peeks_by(runner.get_player()):
 					if entry.contender == contender and entry.index == i:
 						color = entry.pill.color
 			row.add_child(_make_swatch(color))

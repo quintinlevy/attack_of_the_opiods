@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/table/bid_sign.gd" id="1_sign"]
+[ext_resource type="Script" path="res://scenes/highlight/highlightable.gd" id="2_highlight"]
+[ext_resource type="Script" path="res://scenes/table/bid_board.gd" id="3_board"]
+
+[node name="BidSign" type="Sprite3D"]
+script = ExtResource("1_sign")
+
+[node name="Highlightable" type="Node" parent="."]
+script = ExtResource("2_highlight")
+outline_width_px = 16.0
+
+[node name="BidBoard" type="Sprite3D" parent="."]
+script = ExtResource("3_board")

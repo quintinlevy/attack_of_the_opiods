@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://vpox5ag2ttq2"]
 
+[ext_resource type="Script" path="res://scenes/table/table_top.gd" id="90_tabletop"]
 [ext_resource type="Script" uid="uid://dvqaxqm75n5tv" path="res://scripts/main.gd" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://ugshhnosoohx" path="res://scenes/cpu.tscn" id="3_jyhfs"]
 [ext_resource type="Script" uid="uid://c2k1lhlnt2yqw" path="res://scenes/camera/seated_camera.gd" id="4_seatcam"]
@@ -61,6 +62,9 @@ seating = NodePath("../../../TableSeating")
 [node name="Table" type="MeshInstance3D" parent="." unique_id=299146872]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.007233262, 0)
 mesh = SubResource("CylinderMesh_sugp2")
+
+[node name="TableTop" type="MeshInstance3D" parent="Table"]
+script = ExtResource("90_tabletop")
 
 [node name="TableSeating" type="Node3D" parent="." unique_id=1892029710 node_paths=PackedStringArray("table", "player_camera")]
 script = ExtResource("5_seating")

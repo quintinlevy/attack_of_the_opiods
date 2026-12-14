@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="RerollAbility" format=3]
+[gd_resource type="Resource" script_class="RerollAbility" format=3 uid="uid://b5epupihnrohg"]
 
-[ext_resource type="Script" path="res://core/sanity/reroll_ability.gd" id="1_ability"]
+[ext_resource type="Script" uid="uid://bg2d80wp0x23j" path="res://core/sanity/reroll_ability.gd" id="1_ability"]
 
 [resource]
 script = ExtResource("1_ability")
@@ -8,4 +8,3 @@ id = &"reroll"
 display_name = "Re-roll"
 description = "Re-roll all of your own pills."
 cost = 2
-needs_target = false

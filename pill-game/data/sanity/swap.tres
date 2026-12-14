@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="SwapAbility" format=3]
+[gd_resource type="Resource" script_class="SwapAbility" format=3 uid="uid://fpo082b3m3h6"]
 
-[ext_resource type="Script" path="res://core/sanity/swap_ability.gd" id="1_ability"]
+[ext_resource type="Script" uid="uid://cqgpe7cjipg64" path="res://core/sanity/swap_ability.gd" id="1_ability"]
 
 [resource]
 script = ExtResource("1_ability")

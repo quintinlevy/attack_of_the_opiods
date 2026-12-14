@@ -151,6 +151,7 @@ func pop_in(seconds: float, stagger: float, overshoot: float = 1.3) -> Tween:
 				.set_delay(i * stagger).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		_anim_tween.tween_property(icons[i], "scale", Vector2.ONE, seconds * 0.45) \
 				.set_delay(i * stagger + seconds * 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+		_anim_tween.tween_callback(Sfx.play.bind(self, &"tray_pop")).set_delay(i * stagger)
 	return _anim_tween
 
 

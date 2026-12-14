@@ -1,0 +1,94 @@
+[gd_resource type="Resource" script_class="SfxLibrary" load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://ui/sfx/sfx_library.gd" id="1_lib"]
+[ext_resource type="Script" path="res://ui/sfx/sfx_sound.gd" id="2_sound"]
+[ext_resource type="AudioStream" path="res://assets/sfx/Click.mp3" id="3_click"]
+[ext_resource type="AudioStream" path="res://assets/sfx/Pop.mp3" id="4_pop"]
+[ext_resource type="AudioStream" path="res://assets/sfx/Gulp.mp3" id="5_gulp"]
+[ext_resource type="AudioStream" path="res://assets/sfx/Desk_thump.mp3" id="6_thump"]
+[ext_resource type="AudioStream" path="res://assets/sfx/Burst.mp3" id="7_burst"]
+[ext_resource type="AudioStream" path="res://assets/sfx/Slide.mp3" id="8_slide"]
+[ext_resource type="AudioStream" path="res://assets/sfx/Grunt.mp3" id="9_grunt"]
+
+[sub_resource type="Resource" id="Sound_move"]
+script = ExtResource("2_sound")
+stream = ExtResource("3_click")
+
+[sub_resource type="Resource" id="Sound_select"]
+script = ExtResource("2_sound")
+stream = ExtResource("3_click")
+pitch = 0.7
+
+[sub_resource type="Resource" id="Sound_tray_pop"]
+script = ExtResource("2_sound")
+stream = ExtResource("4_pop")
+pitch_variation = 0.15
+
+[sub_resource type="Resource" id="Sound_eat_pop"]
+script = ExtResource("2_sound")
+stream = ExtResource("4_pop")
+volume_db = -9.0
+pitch = 1.1
+pitch_variation = 0.2
+
+[sub_resource type="Resource" id="Sound_gulp"]
+script = ExtResource("2_sound")
+stream = ExtResource("5_gulp")
+
+[sub_resource type="Resource" id="Sound_thump"]
+script = ExtResource("2_sound")
+stream = ExtResource("6_thump")
+volume_db = -6.0
+
+[sub_resource type="Resource" id="Sound_burst"]
+script = ExtResource("2_sound")
+stream = ExtResource("7_burst")
+
+[sub_resource type="Resource" id="Sound_slide"]
+script = ExtResource("2_sound")
+stream = ExtResource("8_slide")
+pitch = 0.75
+
+[sub_resource type="Resource" id="Sound_back"]
+script = ExtResource("2_sound")
+stream = ExtResource("3_click")
+pitch = 0.7
+
+[sub_resource type="Resource" id="Sound_pick"]
+script = ExtResource("2_sound")
+stream = ExtResource("3_click")
+
+[sub_resource type="Resource" id="Sound_legit"]
+script = ExtResource("2_sound")
+stream = ExtResource("9_grunt")
+pitch = 1.25
+pitch_variation = 0.1
+
+[sub_resource type="Resource" id="Sound_liar"]
+script = ExtResource("2_sound")
+stream = ExtResource("9_grunt")
+pitch = 0.75
+pitch_variation = 0.08
+
+[sub_resource type="Resource" id="Sound_cup_land"]
+script = ExtResource("2_sound")
+stream = ExtResource("6_thump")
+volume_db = -16.5
+pitch = 1.4
+pitch_variation = 0.08
+
+[resource]
+script = ExtResource("1_lib")
+menu_move = SubResource("Sound_move")
+menu_select = SubResource("Sound_select")
+tray_pop = SubResource("Sound_tray_pop")
+eat_pop = SubResource("Sound_eat_pop")
+gulp = SubResource("Sound_gulp")
+fist_thump = SubResource("Sound_thump")
+burst = SubResource("Sound_burst")
+peek_slide = SubResource("Sound_slide")
+menu_back = SubResource("Sound_back")
+pick_target = SubResource("Sound_pick")
+grunt_legit = SubResource("Sound_legit")
+grunt_liar = SubResource("Sound_liar")
+cup_land = SubResource("Sound_cup_land")

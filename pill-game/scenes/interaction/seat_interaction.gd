@@ -112,6 +112,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if focused == null or focused.seat == null:
 		return
 	get_viewport().set_input_as_handled()
+	Sfx.play(self, &"pick_target")
 	_open_for(focused.seat)
 
 
@@ -183,6 +184,7 @@ func _start_inspecting(peek: bool = false, peek_index: int = -1) -> void:
 		_seat.pill_group.reveal_only(peek_index)
 	if _seat.cup != null:
 		_seat.cup.set_lifted(true)
+	Sfx.play(self, &"peek_slide")
 	camera.focus_on(_seat.pill_group.global_position, peek_fov if peek else own_pills_fov)
 	if darken_edges_when_zoomed:
 		_get_vignette().set_active(true)

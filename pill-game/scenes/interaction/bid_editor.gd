@@ -55,10 +55,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if event.is_action_pressed("select"):
 			get_viewport().set_input_as_handled()
+			Sfx.play(self, &"menu_select")
 			if match_view == null or match_view.player_bid(_board.get_counts()):
 				_finish(true)
 		elif event.is_action_pressed("back"):
 			get_viewport().set_input_as_handled()
+			Sfx.play(self, &"menu_back")
 			_finish(false)
 		return
 	if not event.is_action_pressed("select") or look_picker == null or look_picker.focused == null:
@@ -71,6 +73,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if match_view != null and not match_view.can_player_bid():
 		match_view.show_notice("Wait for your turn to bid.")
 		return
+	Sfx.play(self, &"pick_target")
 	_start(look_picker.focused.target as BidSign)
 
 
@@ -126,7 +129,10 @@ func _process(delta: float) -> void:
 	var step_x := _repeat_step(0, x, delta)
 	var step_y := _repeat_step(1, y, delta)
 	if step_x != 0:
-		_board.set_selected(_board.get_selected() + step_x)  # stops at the ends
+		var before := _board.get_selected()
+		_board.set_selected(before + step_x)  # stops at the ends
+		if _board.get_selected() != before:
+			Sfx.play(self, &"menu_move")
 	if step_y != 0:
 		_change_count(step_y)
 
@@ -137,7 +143,10 @@ func _change_count(amount: int) -> void:
 	var index := _board.get_selected()
 	var counts := _board.get_counts()
 	var floor_count := _start_counts[index] if index < _start_counts.size() else 0
-	counts[index] = maxi(floor_count, counts[index] + amount)
+	var new_count := maxi(floor_count, counts[index] + amount)
+	if new_count != counts[index]:
+		Sfx.play(self, &"menu_move")
+	counts[index] = new_count
 	_board.set_counts(counts)
 
 

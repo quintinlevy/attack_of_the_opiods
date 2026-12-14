@@ -120,9 +120,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("select"):
 		get_viewport().set_input_as_handled()
+		Sfx.play(self, &"menu_select")
 		_pick(get_selected_id())
 	elif event.is_action_pressed("back"):
 		get_viewport().set_input_as_handled()
+		Sfx.play(self, &"menu_back")
 		_pick(BACK_ID)
 
 
@@ -138,6 +140,7 @@ func _move(direction: int) -> void:
 	if next != _selected:
 		_selected = next
 		_show_selection()
+		Sfx.play(self, &"menu_move")
 
 
 func _show_selection() -> void:

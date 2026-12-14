@@ -23,6 +23,9 @@ extends Control
 ## A random CPU head is shown under the logo, from the same pool the table
 ## picks from (cpu_scene's head_textures).
 @export var show_cpu_head: bool = true
+## Hide the logo and CPU head while Settings or Credits is open, so those
+## taller windows fit on screen. They come back with the main menu.
+@export var hide_art_in_submenus: bool = true
 @export_file("*.tscn") var cpu_scene_path: String = "res://scenes/cpu.tscn"
 ## How many times bigger than the picture (see-through border trimmed off).
 @export_range(1, 8) var head_scale: int = 2
@@ -68,6 +71,7 @@ http://creativecommons.org/licenses/by/4.0/"""
 
 var _menu: OptionBox
 var _column: VBoxContainer
+var _art: Array[Control] = []
 var _notice: Label
 var _notice_tween: Tween
 var _white: ColorRect
@@ -100,10 +104,13 @@ func _ready() -> void:
 	_column.alignment = BoxContainer.ALIGNMENT_CENTER
 	_column.add_theme_constant_override("separation", int(menu_gap))
 	center.add_child(_column)
-	_column.add_child(_make_logo())
+	var logo := _make_logo()
+	_column.add_child(logo)
+	_art.append(logo)
 	var head := _make_head()
 	if head != null:
 		_column.add_child(head)
+		_art.append(head)
 
 	_notice = Label.new()
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -189,6 +196,7 @@ func _trimmed(picture: Texture2D) -> Texture2D:
 
 
 func _open_menu() -> void:
+	_show_art(true)
 	_menu = option_box_scene.instantiate() as OptionBox
 	_menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_column.add_child(_menu)
@@ -219,6 +227,7 @@ func _open_credits() -> void:
 	var menu := _menu
 	_menu = null
 	menu.close()
+	_show_art(false)
 	var box := option_box_scene.instantiate() as OptionBox
 	box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_column.add_child(box)
@@ -235,10 +244,16 @@ func _open_settings() -> void:
 	var menu := _menu
 	_menu = null
 	menu.close()
+	_show_art(false)
 	var window := settings_window_scene.instantiate() as SettingsWindow
 	window.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_column.add_child(window)
 	window.closed.connect(_open_menu.call_deferred)
+
+
+func _show_art(on: bool) -> void:
+	for item in _art:
+		item.visible = on or not hide_art_in_submenus
 
 
 func _start_game() -> void:

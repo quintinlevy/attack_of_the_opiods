@@ -603,6 +603,7 @@ func _on_response_requested(contender: Contender) -> void:
 
 
 func _on_seems_legit_said(contender: Contender) -> void:
+	Sfx.play(self, &"grunt_legit")
 	if contender.is_cpu:
 		_set_thinking(contender, false)
 		_show_bubble(contender, SpeechBubble.State.SEEMS_LEGIT, seems_legit_bubble_seconds)
@@ -694,6 +695,7 @@ func _on_ability_hovered(id: StringName) -> void:
 ## Round over: lift every cup and show every pile until Continue.
 func _on_challenge_resolved(result: ChallengeResult) -> void:
 	_last_result = result
+	Sfx.play(self, &"grunt_liar")
 	_prompt.hide_prompt()
 	_marker.hide_marker()
 	_hide_all_bubbles()

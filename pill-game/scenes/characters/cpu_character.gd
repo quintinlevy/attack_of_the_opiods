@@ -129,6 +129,7 @@ func set_body_stage(stage: CpuBodyLook.Stage) -> void:
 	var bursting := stage == CpuBodyLook.Stage.BURST and _body_stage != CpuBodyLook.Stage.BURST
 	_body_stage = stage
 	if bursting and is_inside_tree():
+		Sfx.play(self, &"burst")
 		_burst_cloth()
 	if body_look == null:
 		return
@@ -257,6 +258,7 @@ func slam_fist(table_point: Vector3, mirrored: bool = false) -> void:
 		_fist_tween.tween_property(_fist, "global_position", raised + jitter, fist_shake_seconds / shakes)
 	_fist_tween.tween_property(_fist, "global_position", landed, fist_drop_seconds) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_fist_tween.tween_callback(Sfx.play.bind(self, &"fist_thump"))
 	if fist_bounce_height > 0.0:
 		_fist_tween.tween_property(_fist, "global_position", landed + Vector3.UP * fist_bounce_height, 0.06) \
 				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)

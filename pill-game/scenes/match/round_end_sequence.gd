@@ -138,6 +138,8 @@ func _fly(winner: Contender) -> void:
 		last = _fly_one(pills[i], mouth, behind, i * settings.fly_stagger_seconds)
 	if last != null and last.is_valid():
 		await last.finished
+	if not pills.is_empty():
+		Sfx.play(self, &"gulp")
 	if _vacuum != null:
 		_vacuum.stop()
 
@@ -186,7 +188,8 @@ func _fly_one(pill: Pill, mouth: Vector3, behind: Vector3, delay: float) -> Twee
 	, 0.0, 1.0, settings.fly_seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	tween.tween_callback(func() -> void:
 		if is_instance_valid(pill):
-			pill.visible = false)
+			pill.visible = false
+		Sfx.play(self, &"eat_pop"))
 	return tween
 
 

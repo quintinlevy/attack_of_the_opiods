@@ -108,6 +108,7 @@ func drop(fall_seconds: float, shake_seconds: float, shake_amount: float, delay:
 		_lift_tween.tween_interval(delay)
 	_lift_tween.tween_property(self, "position:y", _rest_y, fall_seconds) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_lift_tween.tween_callback(Sfx.play.bind(self, &"cup_land"))
 	if shake_seconds > 0.0 and shake_amount > 0.0:
 		# Side to side, getting smaller, then back exactly to rest.
 		_lift_tween.tween_method(func(t: float) -> void:

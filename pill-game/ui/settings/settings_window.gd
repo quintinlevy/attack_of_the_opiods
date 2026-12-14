@@ -167,6 +167,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("select"):
 		get_viewport().set_input_as_handled()
+		if _selected == Row.SHERIFF or _selected == Row.BACK:
+			Sfx.play(self, &"menu_select")
 		match _selected:
 			Row.SHERIFF:
 				GameSettings.sheriff_mode = not GameSettings.sheriff_mode
@@ -175,6 +177,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				close()
 	elif event.is_action_pressed("back"):
 		get_viewport().set_input_as_handled()
+		Sfx.play(self, &"menu_back")
 		close()
 	elif event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
@@ -185,6 +188,7 @@ func _move(direction: int) -> void:
 	if next != _selected:
 		_selected = next
 		_refresh()
+		Sfx.play(self, &"menu_move")
 
 
 func _adjust(direction: int) -> void:
@@ -200,6 +204,7 @@ func _adjust(direction: int) -> void:
 		_:
 			return
 	_refresh()
+	Sfx.play(self, &"menu_move")
 
 
 func _step(value: float, direction: int) -> float:

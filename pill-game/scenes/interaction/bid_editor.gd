@@ -19,7 +19,7 @@ signal bid_confirmed(counts: Array[int])
 @export var look_picker: LookPicker
 @export var camera: SeatedCamera
 ## Field of view while editing (smaller = more zoomed in).
-@export_range(5.0, 120.0, 0.5) var zoom_fov: float = 36.0
+@export_range(5.0, 120.0, 0.5) var zoom_fov: float = 44.0
 ## Where the camera aims: 0 = the pills box, 1 = the sign under it.
 ## In between keeps both on screen.
 @export_range(0.0, 1.0, 0.01) var aim_between: float = 0.35
@@ -63,6 +63,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed("select") or look_picker == null or look_picker.focused == null:
 		return
+	if match_view != null and match_view.blocks_table_input():
+		return
 	if not look_picker.focused.target is BidSign:
 		return
 	get_viewport().set_input_as_handled()
@@ -74,13 +76,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _start(sign_node: BidSign) -> void:
 	_sign = sign_node
-	_board = sign_node.get_node_or_null("BidBoard") as BidBoard
+	_board = get_tree().get_first_node_in_group("bid_board") as BidBoard
 	if _board == null:
-		push_warning("BidEditor: the BidSign has no BidBoard child.")
+		push_warning("BidEditor: there is no BidBoard (whiteboard) in the scene.")
 		return
 	_editing = true
 	_opened_frame = Engine.get_process_frames()
 	_start_counts = _board.get_counts()
+	_board.set_min_counts(_start_counts)
 	_held = Vector2i.ZERO
 
 	look_picker.locked = true

@@ -1,22 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/hud/pill_tray.gd" id="1_tray"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tray"]
-bg_color = Color(0.08, 0.08, 0.08, 0.85)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
+[ext_resource type="StyleBox" path="res://ui/ui_back_style.tres" id="2_back"]
 
 [node name="PillTray" type="PanelContainer"]
 anchors_preset = 2
@@ -28,7 +13,7 @@ offset_right = 244.0
 offset_bottom = -24.0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_tray")
+theme_override_styles/panel = ExtResource("2_back")
 script = ExtResource("1_tray")
 
 [node name="Pills" type="HBoxContainer" parent="."]

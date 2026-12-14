@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://gxtmjh0w2eqh"
-path="res://.godot/imported/CPU_head_glasses_sprite.png-f25e4a0be48534cb889b1ec4752f5bc6.ctex"
+uid="uid://be32mmva12hpo"
+path="res://.godot/imported/wall_other.png-9af636e45283d329357948208e83aa9f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/CPU/CPU_head_glasses_sprite.png"
-dest_files=["res://.godot/imported/CPU_head_glasses_sprite.png-f25e4a0be48534cb889b1ec4752f5bc6.ctex"]
+source_file="res://assets/room_textures/wall_other.png"
+dest_files=["res://.godot/imported/wall_other.png-9af636e45283d329357948208e83aa9f.ctex"]
 
 [params]
 

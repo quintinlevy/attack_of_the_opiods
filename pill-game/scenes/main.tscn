@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" path="res://ui/hud/resource_bar.tscn" id="13_bar"]
 [ext_resource type="Script" uid="uid://cyd1r6scu8itm" path="res://scenes/interaction/bid_editor.gd" id="14_bideditor"]
 [ext_resource type="PackedScene" path="res://scenes/room/room.tscn" id="15_room"]
-[ext_resource type="Script" path="res://scenes/match/table_match_view.gd" id="16_view"]
+[ext_resource type="Script" uid="uid://d15pmsib27puu" path="res://scenes/match/table_match_view.gd" id="16_view"]
 
 [sub_resource type="Environment" id="Environment_0wfyh"]
 background_mode = 1
@@ -34,10 +34,10 @@ environment = SubResource("Environment_0wfyh")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=927970200]
 transform = Transform3D(1, 0, 0, 0, 0.5212362, 0.8534126, 0, -0.8534124, 0.5212362, 0, 0, 0)
 
-[node name="Room" parent="." instance=ExtResource("15_room")]
+[node name="Room" parent="." unique_id=856737613 instance=ExtResource("15_room")]
 
 [node name="Camera3D" type="Camera3D" parent="." unique_id=1754267972]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 1.37)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.54, 1.12)
 script = ExtResource("4_seatcam")
 
 [node name="LookPicker" type="Node" parent="Camera3D" unique_id=1543944245]
@@ -46,7 +46,13 @@ script = ExtResource("8_picker")
 [node name="CameraHUD" type="CanvasLayer" parent="Camera3D" unique_id=640440466]
 
 [node name="ResourceBar" parent="Camera3D/CameraHUD" unique_id=2063606821 instance=ExtResource("13_bar")]
+texture_filter = 1
+custom_minimum_size = Vector2(422, 84)
 anchors_preset = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 422.0
+offset_bottom = 84.0
 
 [node name="PillTray" parent="Camera3D/CameraHUD" unique_id=335246692 node_paths=PackedStringArray("seating") instance=ExtResource("12_tray")]
 custom_minimum_size = Vector2(220, 64)
@@ -91,7 +97,7 @@ script = ExtResource("14_bideditor")
 look_picker = NodePath("../Camera3D/LookPicker")
 camera = NodePath("../Camera3D")
 
-[node name="TableMatchView" type="Node" parent="." node_paths=PackedStringArray("runner", "seating", "bid_editor", "seat_interaction", "sanity_bar", "hud")]
+[node name="TableMatchView" type="Node" parent="." unique_id=492039189 node_paths=PackedStringArray("runner", "seating", "bid_editor", "seat_interaction", "sanity_bar", "hud")]
 script = ExtResource("16_view")
 runner = NodePath("../MatchRunner")
 seating = NodePath("../TableSeating")

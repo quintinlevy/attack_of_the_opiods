@@ -25,13 +25,15 @@ const BACK_ID := &"back"
 
 @export_group("Look")
 @export var font_size: int = 22
-@export var text_color: Color = Color(0.85, 0.85, 0.85)
-@export var selected_text_color: Color = Color.BLACK
-@export var selected_background: Color = Color.WHITE
+@export var text_color: Color = Color.BLACK
+## The chosen row: a dark bar with white text, so it shows on the white
+## UI_back box.
+@export var selected_text_color: Color = Color.WHITE
+@export var selected_background: Color = Color(0.12, 0.12, 0.12)
 @export var option_padding: Vector2 = Vector2(12, 4)
 ## The optional line above the options (see open()).
 @export var title_font_size: int = 20
-@export var title_color: Color = Color(1.0, 0.95, 0.75)
+@export var title_color: Color = Color.BLACK
 
 @onready var _list: VBoxContainer = %Options
 

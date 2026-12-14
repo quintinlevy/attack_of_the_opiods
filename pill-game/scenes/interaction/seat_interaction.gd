@@ -68,6 +68,10 @@ const ABILITY_IDS: Array[StringName] = [&"peek", &"swap", &"reroll"]
 @export_range(0.0, 3.0, 0.01) var swap_reveal_delay: float = 0.1
 
 @export_group("Zoom")
+## Darken the screen edges while zoomed in on pills (own or peeked).
+@export var darken_edges_when_zoomed: bool = true
+## CanvasLayer order for the dark edges: above the 3D view, below the HUD (1).
+@export var vignette_layer: int = 0
 ## Field of view when looking at your own pills (0 = the camera's Focus Fov).
 @export_range(0.0, 120.0, 0.5) var own_pills_fov: float = 0.0
 ## Field of view when peeking at a CPU's pills, which are farther away.
@@ -87,6 +91,7 @@ var _peeking: bool = false
 var _switching: bool = false
 ## True while the swap animation plays (no input until it's done).
 var _swapping: bool = false
+var _vignette: Vignette
 
 
 func is_open() -> bool:
@@ -101,6 +106,8 @@ func is_busy() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if _box != null or _swapping or not event.is_action_pressed("select"):
 		return
+	if match_view != null and match_view.blocks_table_input():
+		return  # Nothing to open while the winner eats, or after the match.
 	var focused := look_picker.focused if look_picker != null else null
 	if focused == null or focused.seat == null:
 		return
@@ -130,6 +137,18 @@ func _show_box(options: Array[Dictionary], title: String = "") -> void:
 	_box.closed.connect(_on_box_closed)
 	_box.open(options, title)
 	_box.reset_size()
+
+
+## The dark screen edges (made on first use, on their own CanvasLayer).
+func _get_vignette() -> Vignette:
+	if _vignette == null:
+		var layer := CanvasLayer.new()
+		layer.name = "ZoomVignette"
+		layer.layer = vignette_layer
+		add_child(layer)
+		_vignette = Vignette.new()
+		layer.add_child(_vignette)
+	return _vignette
 
 
 ## The line above a seat's options: whose seat it is and their score.
@@ -165,6 +184,8 @@ func _start_inspecting(peek: bool = false, peek_index: int = -1) -> void:
 	if _seat.cup != null:
 		_seat.cup.set_lifted(true)
 	camera.focus_on(_seat.pill_group.global_position, peek_fov if peek else own_pills_fov)
+	if darken_edges_when_zoomed:
+		_get_vignette().set_active(true)
 	var done: Array[Dictionary] = [{"id": OptionBox.BACK_ID, "text": done_text}]
 	_show_box(done)
 	var screen := hud.get_viewport().get_visible_rect().size
@@ -328,6 +349,8 @@ func _on_box_closed() -> void:
 		return
 	if _inspecting:
 		_inspecting = false
+		if _vignette != null:
+			_vignette.set_active(false)
 		var seat := _seat
 		var lowering: Tween = seat.cup.set_lifted(false) if seat.cup != null else null
 		camera.release_focus()

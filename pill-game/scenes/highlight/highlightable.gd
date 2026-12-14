@@ -17,7 +17,7 @@ const OUTLINE_SHADER_NEAREST := preload("res://scenes/highlight/sprite_outline_n
 
 ## Turn off to make this impossible to look at (e.g. while hidden).
 @export var enabled: bool = true
-@export var outline_color: Color = Color.WHITE
+@export var outline_color: Color = Color(1.0, 0.969, 0.671)  # #FFF7AB, pale yellow
 ## Outline thickness in pixels of the sprite's picture.
 @export_range(0.0, 32.0, 0.5) var outline_width_px: float = 4.0
 ## How easy this is to aim at: 1 = the sprite's real size, more = easier.

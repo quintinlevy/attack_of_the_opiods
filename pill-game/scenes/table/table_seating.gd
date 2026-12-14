@@ -63,7 +63,7 @@ signal seats_rebuilt
 	set(value):
 		pill_layout = value
 		_queue_rebuild()
-@export_range(0.0, 1.0, 0.005) var pill_spacing: float = 0.06:
+@export_range(0.0, 1.0, 0.005) var pill_spacing: float = 0.044:
 	set(value):
 		pill_spacing = value
 		_queue_rebuild()
@@ -85,7 +85,7 @@ signal seats_rebuilt
 		cup_texture = value
 		_queue_rebuild()
 ## Cup height in meters; the width follows the picture's shape.
-@export_range(0.01, 2.0, 0.005) var cup_height: float = 0.3:
+@export_range(0.01, 2.0, 0.005) var cup_height: float = 0.25:
 	set(value):
 		cup_height = value
 		_queue_rebuild()
@@ -93,6 +93,18 @@ signal seats_rebuilt
 @export_range(0.0, 1.0, 0.005) var cup_gap: float = 0.08:
 	set(value):
 		cup_gap = value
+		_queue_rebuild()
+## How high the player's own cup lifts at the end of a round, in meters.
+## Lower than the CPUs' cups (Cup.lift_height) so it doesn't block the view.
+@export_range(0.0, 2.0, 0.01) var player_cup_lift_height: float = 0.1:
+	set(value):
+		player_cup_lift_height = value
+		_queue_rebuild()
+## Moves each CPU's pills and cup this far toward the player's camera, in
+## meters, so they sit a little closer on the table.
+@export_range(0.0, 1.0, 0.005) var cpu_cup_toward_player: float = 0.1:
+	set(value):
+		cpu_cup_toward_player = value
 		_queue_rebuild()
 ## 0 = the picture's own colors, 1 = shifted to white (placeholder look).
 @export_range(0.0, 1.0, 0.01) var cup_whiten: float = 0.0:
@@ -112,9 +124,27 @@ signal seats_rebuilt
 		bid_sign_inset = value
 		_queue_rebuild()
 ## Height of the sign's center above the table top, in meters.
-@export_range(0.0, 3.0, 0.01) var bid_sign_height: float = 0.52:
+@export_range(0.0, 3.0, 0.01) var bid_sign_height: float = 0.3:
 	set(value):
 		bid_sign_height = value
+		_queue_rebuild()
+
+@export_group("Bid board")
+## The whiteboard showing the current bid. It stands on the floor straight
+## across from the player, a little behind the CPUs.
+@export var bid_board_scene: PackedScene = preload("res://scenes/table/bid_board.tscn"):
+	set(value):
+		bid_board_scene = value
+		_queue_rebuild()
+## Distance from the table's center to the whiteboard, in meters.
+@export_range(0.0, 10.0, 0.01) var bid_board_distance: float = 1.45:
+	set(value):
+		bid_board_distance = value
+		_queue_rebuild()
+## World height of the floor the whiteboard stands on (match the Room's floor).
+@export_range(-5.0, 5.0, 0.01) var bid_board_floor_y: float = -0.8:
+	set(value):
+		bid_board_floor_y = value
 		_queue_rebuild()
 
 @export_group("Characters")
@@ -233,6 +263,7 @@ func rebuild() -> void:
 	randomize_heads()
 	_place_cups()
 	_place_bid_sign(table_radius, table_top)
+	_place_bid_board()
 	_place_camera()
 	seats_rebuilt.emit()
 
@@ -272,6 +303,8 @@ func _place_cups() -> void:
 			cup.cup_texture = cup_texture
 		cup.cup_height = cup_height
 		cup.whiten = cup_whiten
+		if seat.is_player:
+			cup.lift_height = player_cup_lift_height
 		seat.add_child(cup)
 		seat.cup = cup
 		# Flat direction from the pills toward the player's eyes.
@@ -280,6 +313,8 @@ func _place_cups() -> void:
 		if to_eye.length_squared() < 0.0001:
 			to_eye = seat.global_basis.z  # straight back toward the seat
 		to_eye = to_eye.normalized()
+		if not seat.is_player:
+			pile.global_position += to_eye * cpu_cup_toward_player
 		# Turn the pile to face the player too, so its row stays side-on to
 		# the player's view and the whole row fits behind the cup.
 		pile.global_rotation = Vector3(0.0, atan2(to_eye.x, to_eye.z), 0.0)
@@ -301,6 +336,25 @@ func _place_bid_sign(table_radius: float, table_top: float) -> void:
 	# Facing +Z = facing the player's seat (in the game it keeps turning
 	# toward the camera).
 	sign_node.rotation.y = 0.0
+
+
+## The whiteboard stands on the floor straight across from the player.
+func _place_bid_board() -> void:
+	if bid_board_scene == null:
+		return
+	var board := bid_board_scene.instantiate() as Node3D
+	board.name = "BidBoard"
+	add_child(board)
+	var across := Vector3(0.0, 0.0, -1.0)  # the player always sits at +Z
+	board.position = across * bid_board_distance
+	board.global_position.y = bid_board_floor_y
+	board.rotation.y = 0.0
+	# A picture button (the default) goes onto the whiteboard and turns with it.
+	var sign_node := get_node_or_null("BidSign") as BidSign
+	if sign_node != null and sign_node.button_texture != null and board is BidBoard:
+		sign_node.face_camera = false
+		sign_node.pixel_size = (board as BidBoard).meters_per_pixel / maxi(1, sign_node.button_upscale)
+		(board as BidBoard).place_on_board(sign_node, sign_node.button_center_px)
 
 
 ## Move the player's camera to the player's seat, looking at the table center.

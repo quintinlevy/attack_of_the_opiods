@@ -79,7 +79,7 @@ enum Assignment {
 		_queue_rebuild()
 ## How high the pill's center sits above this node, so it rests on the surface
 ## instead of sinking into it. Roughly the pill's radius.
-@export_range(0.0, 0.5, 0.001) var rest_height: float = 0.025:
+@export_range(0.0, 0.5, 0.001) var rest_height: float = 0.02:
 	set(value):
 		rest_height = value
 		_queue_rebuild()

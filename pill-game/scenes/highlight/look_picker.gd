@@ -22,6 +22,9 @@ signal focus_changed(focused: Highlightable)
 var focused: Highlightable
 ## While true, the focus doesn't change (e.g. while an option box is open).
 var locked: bool = false
+## Optional check, asked every frame: while it returns false nothing can be
+## looked at (no outline, nothing to pick), e.g. outside the player's turn.
+var allowed: Callable
 
 
 func _ready() -> void:
@@ -31,6 +34,11 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	if camera == null or locked:
+		return
+	if allowed.is_valid() and not allowed.call():
+		if focused != null:
+			clear_focus()
+			focus_changed.emit(null)
 		return
 	var best := _pick()
 	if best == focused:

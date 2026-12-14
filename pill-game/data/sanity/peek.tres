@@ -7,5 +7,5 @@ script = ExtResource("1_ability")
 id = &"peek"
 display_name = "Peek"
 description = "Reveal one random pill of an opponent. Everyone sees it."
-cost = 3
+cost = 1
 needs_target = true

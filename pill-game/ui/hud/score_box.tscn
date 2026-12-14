@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/hud/score_box.gd" id="1_score"]
+[ext_resource type="StyleBox" path="res://ui/ui_back_style.tres" id="2_back"]
+
+[node name="ScoreBox" type="PanelContainer"]
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("2_back")
+script = ExtResource("1_score")

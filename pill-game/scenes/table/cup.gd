@@ -93,6 +93,30 @@ func set_lifted(lifted: bool) -> Tween:
 	return _lift_tween
 
 
+## Drop a lifted cup: it falls back down (speeding up, like it's dropped),
+## then rattles side to side on landing, settling over `shake_seconds`.
+## `delay` waits before falling. Returns the tween to wait for.
+func drop(fall_seconds: float, shake_seconds: float, shake_amount: float, delay: float = 0.0) -> Tween:
+	if is_nan(_rest_y):
+		_rest_y = position.y
+	if _lift_tween != null:
+		_lift_tween.kill()
+	var rest := Vector3(position.x, _rest_y, position.z)
+	var side := basis.x.normalized()
+	_lift_tween = create_tween()
+	if delay > 0.0:
+		_lift_tween.tween_interval(delay)
+	_lift_tween.tween_property(self, "position:y", _rest_y, fall_seconds) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if shake_seconds > 0.0 and shake_amount > 0.0:
+		# Side to side, getting smaller, then back exactly to rest.
+		_lift_tween.tween_method(func(t: float) -> void:
+			position = rest + side * sin(t * TAU * 4.0) * shake_amount * (1.0 - t),
+			0.0, 1.0, shake_seconds)
+	_lift_tween.tween_callback(func() -> void: position = rest)
+	return _lift_tween
+
+
 var _slide_home: Vector3
 
 

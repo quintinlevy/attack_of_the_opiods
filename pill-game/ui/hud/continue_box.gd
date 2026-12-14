@@ -10,9 +10,12 @@ signal continued
 @export var font_size: int = 26
 @export var result_font_size: int = 20
 @export var box_min_size: Vector2 = Vector2(280, 0)
+## The box picture (UI_back, stretched to fit). Empty = the old flat box
+## in box_color / border_color.
+@export var box_style: StyleBox = preload("res://ui/ui_back_style.tres")
 @export var box_color: Color = Color(0.08, 0.08, 0.08, 0.92)
 @export var border_color: Color = Color.WHITE
-@export var text_color: Color = Color.WHITE
+@export var text_color: Color = Color.BLACK
 
 ## Return true while another menu has the controller. Set by TableMatchView.
 var blocked: Callable
@@ -32,12 +35,18 @@ func _ready() -> void:
 	var box := PanelContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.custom_minimum_size = box_min_size
-	var style := StyleBoxFlat.new()
-	style.bg_color = box_color
-	style.border_color = border_color
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(16)
+	var style: StyleBox
+	if box_style != null:
+		style = box_style.duplicate()
+		style.set_content_margin_all(16)
+	else:
+		var flat := StyleBoxFlat.new()
+		flat.bg_color = box_color
+		flat.border_color = border_color
+		flat.set_border_width_all(2)
+		flat.set_corner_radius_all(10)
+		flat.set_content_margin_all(16)
+		style = flat
 	box.add_theme_stylebox_override("panel", style)
 	center.add_child(box)
 	var column := VBoxContainer.new()

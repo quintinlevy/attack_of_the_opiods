@@ -4,6 +4,12 @@ extends PanelContainer
 ## A rounded box in the bottom-left corner showing a small icon for each pill
 ## under the player's own cup (in the `Pills` row). It follows the player's
 ## pill group on the table, so it updates whenever those pills change.
+##
+## Animations for the end of a round (RoundEndSequence / TableMatchView):
+## shake_icons() rattles every icon, shrink_icons() shrinks them away, and
+## pop_in() makes the icons appear one after another with a little bounce.
+## Each icon sits in a fixed-size holder, so moving or scaling it never
+## shifts the others.
 
 ## Size of the box, in pixels.
 @export var tray_size: Vector2 = Vector2(220, 64):
@@ -33,10 +39,12 @@ extends PanelContainer
 
 
 var _watched_group: PillGroup
+var _anim_tween: Tween
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_to_group("pill_tray")
 	custom_minimum_size = tray_size
 	_place()
 	_connect_seating()
@@ -70,10 +78,80 @@ func show_pills(types: Array[PillType]) -> void:
 	for child in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
+	if _anim_tween != null:
+		_anim_tween.kill()
 	for pill_type in types:
 		var icon := make_pill_icon(pill_type, pill_icon_size, pill_picture_size)
-		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(icon)
+		var holder := Control.new()
+		holder.custom_minimum_size = icon.custom_minimum_size
+		holder.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.size = icon.custom_minimum_size
+		icon.pivot_offset = icon.size / 2.0
+		holder.add_child(icon)
+		row.add_child(holder)
+
+
+## The pill icons, left to right (each inside its holder).
+func get_icons() -> Array[Control]:
+	var icons: Array[Control] = []
+	if not is_inside_tree():
+		return icons
+	for holder in get_pill_row().get_children():
+		if holder.get_child_count() > 0:
+			icons.append(holder.get_child(0) as Control)
+	return icons
+
+
+## Rattle every icon in place for `seconds`, up to `amount` pixels.
+func shake_icons(seconds: float, amount: float, step_seconds: float = 0.03) -> Tween:
+	if _anim_tween != null:
+		_anim_tween.kill()
+	var icons := get_icons()
+	_anim_tween = create_tween()
+	var steps := maxi(1, int(seconds / maxf(step_seconds, 0.005)))
+	for i in steps:
+		_anim_tween.tween_callback(func() -> void:
+			for icon in icons:
+				if is_instance_valid(icon):
+					icon.position = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * amount)
+		_anim_tween.tween_interval(seconds / steps)
+	_anim_tween.tween_callback(func() -> void:
+		for icon in icons:
+			if is_instance_valid(icon):
+				icon.position = Vector2.ZERO)
+	return _anim_tween
+
+
+## Shrink every icon away to nothing, `stagger` seconds apart.
+func shrink_icons(seconds: float, stagger: float = 0.0) -> Tween:
+	if _anim_tween != null:
+		_anim_tween.kill()
+	var icons := get_icons()
+	_anim_tween = create_tween().set_parallel(true)
+	for i in icons.size():
+		icons[i].position = Vector2.ZERO
+		_anim_tween.tween_property(icons[i], "scale", Vector2.ZERO, seconds) \
+				.set_delay(i * stagger).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	return _anim_tween
+
+
+## Make the icons appear one after another, `stagger` seconds apart: each
+## grows a bit past full size (`overshoot`) and settles back.
+func pop_in(seconds: float, stagger: float, overshoot: float = 1.3) -> Tween:
+	if _anim_tween != null:
+		_anim_tween.kill()
+	var icons := get_icons()
+	for icon in icons:
+		icon.scale = Vector2.ZERO
+		icon.position = Vector2.ZERO
+	_anim_tween = create_tween().set_parallel(true)
+	for i in icons.size():
+		_anim_tween.tween_property(icons[i], "scale", Vector2.ONE * overshoot, seconds * 0.55) \
+				.set_delay(i * stagger).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_anim_tween.tween_property(icons[i], "scale", Vector2.ONE, seconds * 0.45) \
+				.set_delay(i * stagger + seconds * 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	return _anim_tween
 
 
 ## Re-read the player's pills from the table.

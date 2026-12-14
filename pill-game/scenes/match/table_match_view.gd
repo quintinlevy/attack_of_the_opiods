@@ -33,6 +33,8 @@ extends Node
 @export var answer_prompt_scene: PackedScene = preload("res://ui/hud/answer_prompt.tscn")
 @export var continue_box_scene: PackedScene = preload("res://ui/hud/continue_box.tscn")
 @export var turn_marker_scene: PackedScene = preload("res://scenes/match/turn_marker.tscn")
+## The player's score, bottom right.
+@export var score_box_scene: PackedScene = preload("res://ui/hud/score_box.tscn")
 @export var speech_bubble_scene: PackedScene = preload("res://scenes/match/speech_bubble.tscn")
 ## How long a CPU's "SEEMS LEGIT" bubble stays up, in seconds. ("LIAR" stays
 ## until Continue.)
@@ -50,9 +52,23 @@ extends Node
 ## Mirror the fist picture for CPUs on the player's right side.
 @export var mirror_fist_on_right: bool = true
 
+## Timings for the end-of-round sequence (the winner eats the pills, the
+## cups drop) that plays after Continue.
+@export var eat_animation: EatAnimation = preload("res://data/eat_animation.tres")
+## Print each step of that sequence to the output.
+@export var print_round_end_steps: bool = false
+
 @export_group("Text")
 @export var continue_text: String = "Continue (X)"
 @export var new_game_text: String = "New game (X)"
+## Game-over box (after the winner eats the last pills): its title
+## (%s = the winner) and its two options. "Title screen" does nothing yet.
+@export var game_over_title: String = "%s won the match!"
+@export var play_again_text: String = "Play again"
+@export var title_screen_text: String = "Title screen"
+## The scene "Title screen" loads (a path, so the two scenes don't load each other).
+@export_file("*.tscn") var title_scene_path: String = "res://scenes/title/title_screen.tscn"
+@export var option_box_scene: PackedScene = preload("res://ui/option_box/option_box.tscn")
 ## Show a line saying who called LIAR! and who scored, above Continue.
 @export var show_result_text: bool = true
 @export var your_turn_text: String = "Your turn: raise the bid"
@@ -62,15 +78,76 @@ extends Node
 @export_range(0.0, 20.0, 0.1) var sanity_shake_low: float = 1.5
 ## ...and at or below its blackout_threshold.
 @export_range(0.0, 20.0, 0.1) var sanity_shake_critical: float = 4.0
+## A light red glow around the screen edges while your sanity is at or below
+## the RuleSet's pill_change_threshold (first low), a bit stronger at or
+## below blackout_threshold (second low). Gone once sanity is above both.
+@export var low_sanity_edge_enabled: bool = true
+@export var low_sanity_edge_color: Color = Color(0.85, 0.05, 0.05)
+## How strong the red is (0..1) at the first and second low thresholds.
+@export_range(0.0, 1.0, 0.01) var low_sanity_edge_strength: float = 0.22
+@export_range(0.0, 1.0, 0.01) var critical_sanity_edge_strength: float = 0.38
+## Where the red starts / is full, from the screen center (1 = edge middle).
+@export_range(0.0, 2.0, 0.01) var low_sanity_edge_inner_radius: float = 0.75
+@export_range(0.0, 2.0, 0.01) var low_sanity_edge_outer_radius: float = 1.45
+@export_range(0.0, 3.0, 0.05) var low_sanity_edge_fade_seconds: float = 0.6
+
+@export_group("New game")
+## When a new game starts, the screen dips to this color and back.
+@export var dip_color: Color = Color.WHITE
+@export_range(0.0, 5.0, 0.05) var dip_in_seconds: float = 0.6
+## How long the screen stays fully white while the table resets.
+@export_range(0.0, 5.0, 0.05) var dip_hold_seconds: float = 0.3
+@export_range(0.0, 5.0, 0.05) var dip_out_seconds: float = 0.9
+@export_group("Music")
+## Background song for the table (this scene only; the title screen is
+## silent). Loops.
+@export var music_stream: AudioStream = preload("res://assets/music/Killing_20Time.mp3")
+## Loudness at full Master and Music volume, in dB.
+@export_range(-40.0, 12.0, 0.5) var music_volume_db: float = -6.0
+## Seconds to fade the music in at the start.
+@export_range(0.0, 10.0, 0.1) var music_fade_in_seconds: float = 1.5
+@export_group("Blackout")
+## When the player blacks out, the screen dips to black and back before
+## "You blacked out!" shows. Off = just the notice.
+@export var blackout_dip_enabled: bool = true
+@export var blackout_dip_color: Color = Color.BLACK
+@export_range(0.0, 5.0, 0.05) var blackout_dip_in_seconds: float = 0.35
+@export_range(0.0, 5.0, 0.05) var blackout_dip_hold_seconds: float = 0.5
+@export_range(0.0, 5.0, 0.05) var blackout_dip_out_seconds: float = 0.6
+
+@export_group("Sheriff Mode")
+## Song while Sheriff Mode is on (instead of music_stream).
+@export var sheriff_music_stream: AudioStream = preload("res://assets/music/Carefree.mp3")
+## The room the Sheriff pictures go on. Empty = the Room next to this node.
+@export var room: Room
+## Turning Sheriff Mode on/off (when the settings window closes): the screen
+## dips to this color, everything switches, then it fades back.
+@export var sheriff_dip_color: Color = Color.BLACK
+@export_range(0.0, 5.0, 0.05) var sheriff_dip_in_seconds: float = 0.5
+@export_range(0.0, 5.0, 0.05) var sheriff_dip_hold_seconds: float = 0.3
+@export_range(0.0, 5.0, 0.05) var sheriff_dip_out_seconds: float = 0.6
+@export_group("")
+
+## Things on the table (CPUs, cups, the raise button) can only be looked at
+## and picked during the player's bidding turn.
+@export var only_pick_on_players_turn: bool = true
+## Show a small X button above whatever can be picked right now (a CPU's
+## head, your own cup, the raise button). Size/gap: ButtonHint.
+@export var show_button_hint: bool = false
+## Fade in from white when the game opens (e.g. after Play on the title screen).
+@export var fade_in_on_start: bool = true
 
 @export_group("Notices")
 ## Short messages (e.g. "Not enough sanity") above the X / O prompt.
 @export_range(0.1, 10.0, 0.1) var notice_seconds: float = 2.2
 @export var notice_font_size: int = 22
 ## Distance of the notice from the bottom of the screen (above the X / O prompt).
-@export var notice_bottom_margin: float = 190.0
+@export var notice_bottom_margin: float = 215.0
 ## Show what CPUs do with sanity (e.g. "CPU 1 peeks at one of your pills").
 @export var announce_cpu_abilities: bool = true
+## Shown when a CPU uses Peek (instead of naming who peeked at whom).
+## Empty = the old detailed message.
+@export var cpu_peek_notice: String = "An opponent peeked at someone else's pill."
 
 var _controller: MatchController
 var _prompt: AnswerPrompt
@@ -79,6 +156,25 @@ var _marker: TurnMarker
 var _notice: Label
 var _notice_tween: Tween
 var _matches_started: int = 0
+var _white: ColorRect
+var _score_box: ScoreBox
+var _round_end: RoundEndSequence
+var _game_over_box: OptionBox
+var _red_edge: Vignette
+var _pause: PauseMenu
+var _hint: ButtonHint
+var _music: AudioStreamPlayer
+## Whether the Sheriff look is showing (GameSettings.sheriff_mode is the wish).
+var _sheriff_shown := false
+var _sheriff_switching := false
+## 0..1 while the music fades in at the start.
+var _music_fade := 1.0
+## Camera / look state from before the pause menu opened, put back on close.
+var _look_before_pause := true
+var _picker_locked_before_pause := false
+var _game_over_winner: Contender
+## The last challenge's result (for who eats the pills after Continue).
+var _last_result: ChallengeResult
 ## One speech bubble per CPU contender (made when first needed).
 var _bubbles: Dictionary = {}
 ## The counts of the bid before the latest one (to see what was raised).
@@ -94,15 +190,49 @@ var _bubble_tokens: Dictionary = {}
 
 
 func _ready() -> void:
+	if fade_in_on_start and dip_out_seconds > 0.0:
+		var white := _white_overlay()
+		white.color.a = 1.0
+		var fade := create_tween()
+		fade.tween_property(white, "color:a", 0.0, dip_out_seconds)
+		fade.tween_callback(func() -> void: white.visible = false)
 	_prompt = answer_prompt_scene.instantiate() as AnswerPrompt
 	hud.add_child(_prompt)
-	_prompt.blocked = _ui_busy
+	# No `blocked`: the answers have their own buttons, so the player can
+	# still look at pills or open a box while deciding.
 	_prompt.answered.connect(_on_answered)
+
+	_score_box = score_box_scene.instantiate() as ScoreBox
+	hud.add_child(_score_box)
 
 	_continue = continue_box_scene.instantiate() as ContinueBox
 	hud.add_child(_continue)
 	_continue.blocked = _ui_busy
+	if room == null:
+		for sibling in get_parent().get_children():
+			if sibling is Room:
+				room = sibling
+				break
+	_start_music()
+	if GameSettings.sheriff_mode:
+		_show_sheriff(true)
+	_prompt.blocked = func() -> bool: return _pause != null and _pause.is_open()
+	_pause = PauseMenu.new()
+	_pause.name = "PauseMenu"
+	hud.add_child(_pause)
+	_pause.can_open = _can_open_pause
+	_pause.opened.connect(_on_pause_opened)
+	_pause.closed.connect(_on_pause_closed)
+	_pause.quit_to_title.connect(_go_to_title)
+	_pause.settings_closed.connect(_on_settings_closed)
 	_continue.continued.connect(_on_continue)
+
+	_round_end = RoundEndSequence.new()
+	_round_end.name = "RoundEndSequence"
+	_round_end.settings = eat_animation
+	_round_end.match_view = self
+	_round_end.print_steps = print_round_end_steps
+	add_child(_round_end)
 
 	_notice = Label.new()
 	_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -125,6 +255,14 @@ func _ready() -> void:
 
 	if seat_interaction != null:
 		seat_interaction.match_view = self
+		if seat_interaction.look_picker != null and only_pick_on_players_turn:
+			seat_interaction.look_picker.allowed = _can_pick_things
+		if seat_interaction.look_picker != null and show_button_hint:
+			_hint = ButtonHint.new()
+			_hint.name = "ButtonHint"
+			_hint.look_picker = seat_interaction.look_picker
+			_hint.show_when = _can_show_hint
+			get_parent().add_child.call_deferred(_hint)
 		seat_interaction.ability_hovered.connect(_on_ability_hovered)
 	if bid_editor != null:
 		bid_editor.match_view = self
@@ -200,6 +338,96 @@ func last_peek_index(target_seat: Seat) -> int:
 	return -1
 
 
+## Play the background song on a loop, faded in.
+func _start_music() -> void:
+	_music = AudioStreamPlayer.new()
+	_music.name = "Music"
+	add_child(_music)
+	_set_song(sheriff_music_stream if GameSettings.sheriff_mode else music_stream)
+	if _music.stream == null:
+		return
+	_music_fade = 0.0 if music_fade_in_seconds > 0.0 else 1.0
+	_update_music_volume()
+	_music.play()
+	if music_fade_in_seconds > 0.0:
+		create_tween().tween_property(self, "_music_fade", 1.0, music_fade_in_seconds)
+
+
+## Swap the song (looping, from the start). Null = silence.
+func _set_song(song: AudioStream) -> void:
+	if _music == null:
+		return
+	_music.stop()
+	if song == null:
+		_music.stream = null
+		return
+	var stream := song.duplicate() as AudioStream
+	if "loop" in stream:
+		stream.set("loop", true)
+	_music.stream = stream
+
+
+## The settings window closed: if Sheriff Mode was flipped, dip to black,
+## switch heads, room pictures and song, and fade back. The match goes on
+## untouched.
+func _on_settings_closed() -> void:
+	if GameSettings.sheriff_mode == _sheriff_shown or _sheriff_switching:
+		return
+	_sheriff_switching = true
+	var black := _white_overlay()
+	black.color = Color(sheriff_dip_color.r, sheriff_dip_color.g, sheriff_dip_color.b, 0.0)
+	var fade := create_tween()
+	fade.tween_property(black, "color:a", 1.0, sheriff_dip_in_seconds)
+	await fade.finished
+	_show_sheriff(GameSettings.sheriff_mode)
+	_set_song(sheriff_music_stream if _sheriff_shown else music_stream)
+	if _music != null and _music.stream != null:
+		_music.play()
+	fade = create_tween()
+	fade.tween_interval(sheriff_dip_hold_seconds)
+	fade.tween_property(black, "color:a", 0.0, sheriff_dip_out_seconds)
+	await fade.finished
+	black.visible = false
+	_sheriff_switching = false
+	# Flipped again while the screen was black: catch up.
+	if GameSettings.sheriff_mode != _sheriff_shown and (_pause == null or not _pause.is_settings_open()):
+		_on_settings_closed()
+
+
+## Sheriff heads on every CPU and the Sheriff room pictures (or back).
+func _show_sheriff(on: bool) -> void:
+	_sheriff_shown = on
+	for seat in seating.get_seats():
+		if seat.character is CpuCharacter:
+			(seat.character as CpuCharacter).set_sheriff(on)
+	if room != null:
+		room.set_sheriff(on)
+
+
+## Follow the Master / Music volume settings (0 = silent).
+func _update_music_volume() -> void:
+	if _music == null:
+		return
+	var level := GameSettings.master_volume * GameSettings.music_volume * _music_fade
+	_music.volume_db = music_volume_db + linear_to_db(level) if level > 0.0001 else -80.0
+
+
+func _process(_delta: float) -> void:
+	_update_music_volume()
+
+
+## The X hint shows only while picking is possible and no box, peek or bid
+## edit has the controller.
+func _can_show_hint() -> bool:
+	return not _ui_busy() and not blocks_table_input() \
+			and (not only_pick_on_players_turn or _can_pick_things())
+
+
+## Whether the player may look at and pick things on the table right now.
+func _can_pick_things() -> bool:
+	return _controller != null and can_player_bid() and not blocks_table_input()
+
+
 func can_player_bid() -> bool:
 	return runner.is_players_turn()
 
@@ -213,6 +441,61 @@ func player_bid(counts: Array[int]) -> bool:
 		return true
 	show_notice(_controller.get_bid_error(counts))
 	return false
+
+
+## True while the end-of-round sequence (eating, cups dropping) plays.
+func is_round_end_playing() -> bool:
+	return _round_end != null and _round_end.is_playing()
+
+
+## True while the table shouldn't react to the player (the end-of-round
+## sequence, or the game-over box).
+func blocks_table_input() -> bool:
+	return is_round_end_playing() or _game_over_box != null \
+			or (_pause != null and _pause.is_open())
+
+
+## Start opens the pause menu unless another box or the bid editor has the
+## controller (or the match is over).
+func _can_open_pause() -> bool:
+	return _game_over_box == null \
+			and not (seat_interaction != null and seat_interaction.is_busy()) \
+			and not (bid_editor != null and bid_editor.is_editing())
+
+
+func _on_pause_opened() -> void:
+	if seat_interaction != null and seat_interaction.camera != null:
+		_look_before_pause = seat_interaction.camera.look_enabled
+		seat_interaction.camera.look_enabled = false
+	if seat_interaction != null and seat_interaction.look_picker != null:
+		_picker_locked_before_pause = seat_interaction.look_picker.locked
+		seat_interaction.look_picker.locked = true
+		seat_interaction.look_picker.clear_focus()
+
+
+func _on_pause_closed() -> void:
+	if seat_interaction != null and seat_interaction.camera != null:
+		seat_interaction.camera.look_enabled = _look_before_pause
+	if seat_interaction != null and seat_interaction.look_picker != null:
+		seat_interaction.look_picker.locked = _picker_locked_before_pause
+
+
+## Show the CPU's body for its score: DEFAULT / LARGER / LARGEST, or BURST if
+## it has won the match.
+func update_body(contender: Contender) -> void:
+	var cpu := _cpu_character(contender)
+	if cpu == null or cpu.body_look == null:
+		return
+	var won := _controller != null and _controller.phase == MatchController.Phase.MATCH_OVER \
+			and contender.score >= _controller.rules.points_to_win
+	cpu.set_body_stage(cpu.body_look.stage_for(contender.score, won))
+
+
+func _update_all_bodies() -> void:
+	if _controller == null:
+		return
+	for contender in _controller.contenders:
+		update_body(contender)
 
 
 func show_notice(text: String) -> void:
@@ -251,6 +534,8 @@ func _on_match_started(controller: MatchController) -> void:
 	controller.sanity_changed.connect(_on_sanity_changed)
 	controller.challenge_resolved.connect(_on_challenge_resolved)
 	controller.match_won.connect(_on_match_won)
+	controller.points_scored.connect(func(_who: Contender, _points: int) -> void: _update_score())
+	_update_score()
 	if sanity_bar != null:
 		sanity_bar.max_value = controller.rules.max_sanity
 		sanity_bar.value = controller.rules.starting_sanity
@@ -258,8 +543,17 @@ func _on_match_started(controller: MatchController) -> void:
 		_update_sanity_shake(controller.rules.starting_sanity)
 
 
+func _update_score() -> void:
+	var player := get_player()
+	if _score_box != null and player != null:
+		_score_box.set_score(player.score, _controller.rules.points_to_win)
+
+
 func _on_round_started(_round_number: int) -> void:
 	_continue.hide()
+	_show_sheriff(_sheriff_shown)  # New games can bring new CPU heads.
+	_update_score()  # Contenders only exist once the first round starts.
+	_update_all_bodies()
 	_last_counts = _controller.empty_counts()
 	_bidder = null
 	_hide_all_bubbles()
@@ -321,10 +615,13 @@ func _on_answered(liar: bool) -> void:
 		runner.player_seems_legit()
 
 
-func _on_ability_used(user: Contender, _ability: SanityAbility, _target: Contender, description: String) -> void:
+func _on_ability_used(user: Contender, ability: SanityAbility, _target: Contender, description: String) -> void:
 	_sync_all_pills()
 	if user.is_cpu and announce_cpu_abilities:
-		show_notice(description.replace(_controller.config.player_name + "'s", "your"))
+		if ability != null and ability.id == &"peek" and cpu_peek_notice != "":
+			show_notice(cpu_peek_notice)  # Doesn't say who peeked at whom.
+		else:
+			show_notice(description.replace(_controller.config.player_name + "'s", "your"))
 
 
 func _on_pills_shifted(contender: Contender, _count: int) -> void:
@@ -334,7 +631,19 @@ func _on_pills_shifted(contender: Contender, _count: int) -> void:
 
 
 func _on_blacked_out(contender: Contender) -> void:
-	show_notice("%s blacked out!" % ("You" if not contender.is_cpu else contender.display_name))
+	if contender.is_cpu or not blackout_dip_enabled:
+		show_notice("%s blacked out!" % ("You" if not contender.is_cpu else contender.display_name))
+		return
+	# The player: the screen dips to black and back, then the notice.
+	var black := _white_overlay()
+	black.color = Color(blackout_dip_color.r, blackout_dip_color.g, blackout_dip_color.b, 0.0)
+	var fade := create_tween()
+	fade.tween_property(black, "color:a", 1.0, blackout_dip_in_seconds)
+	fade.tween_interval(blackout_dip_hold_seconds)
+	fade.tween_property(black, "color:a", 0.0, blackout_dip_out_seconds)
+	await fade.finished
+	black.visible = false
+	show_notice("You blacked out!")
 
 
 func _on_sanity_changed(contender: Contender, new_value: int) -> void:
@@ -346,12 +655,33 @@ func _on_sanity_changed(contender: Contender, new_value: int) -> void:
 ## Shake the sanity icon more as sanity reaches the side-effect thresholds.
 func _update_sanity_shake(sanity: int) -> void:
 	var rules := _controller.rules
+	var edge := 0.0
 	if sanity <= rules.blackout_threshold:
 		sanity_bar.icon_shake = sanity_shake_critical
+		edge = critical_sanity_edge_strength
 	elif sanity <= rules.pill_change_threshold:
 		sanity_bar.icon_shake = sanity_shake_low
+		edge = low_sanity_edge_strength
 	else:
 		sanity_bar.icon_shake = 0.0
+	if low_sanity_edge_enabled:
+		_low_sanity_edge().fade_to(edge)
+
+
+## The red screen-edge glow, on its own layer under the HUD.
+func _low_sanity_edge() -> Vignette:
+	if _red_edge == null:
+		var layer := CanvasLayer.new()
+		layer.name = "LowSanityEdge"
+		layer.layer = 0
+		add_child(layer)
+		_red_edge = Vignette.new()
+		_red_edge.tint = low_sanity_edge_color
+		_red_edge.inner_radius = low_sanity_edge_inner_radius
+		_red_edge.outer_radius = low_sanity_edge_outer_radius
+		_red_edge.fade_seconds = low_sanity_edge_fade_seconds
+		layer.add_child(_red_edge)
+	return _red_edge
 
 
 func _on_ability_hovered(id: StringName) -> void:
@@ -363,6 +693,7 @@ func _on_ability_hovered(id: StringName) -> void:
 
 ## Round over: lift every cup and show every pile until Continue.
 func _on_challenge_resolved(result: ChallengeResult) -> void:
+	_last_result = result
 	_prompt.hide_prompt()
 	_marker.hide_marker()
 	_hide_all_bubbles()
@@ -391,23 +722,134 @@ func _on_challenge_resolved(result: ChallengeResult) -> void:
 
 
 func _on_match_won(winner: Contender) -> void:
+	# Continue first: the winner eats the last pills (a CPU then bursts),
+	# then the game-over box offers Play again / Title screen.
 	var text := "%s won the match!" % _name(winner) if show_result_text else ""
-	_continue.show_box(text, new_game_text)
+	_game_over_winner = winner
+	_continue.show_box(text, continue_text)
 
 
+## Continue: the winner eats every pill on the table and the cups drop
+## (RoundEndSequence), then the next round (or, after the last round, a new
+## game) starts.
 func _on_continue() -> void:
+	if _round_end.is_playing():
+		return
+	var match_over := _controller != null and _controller.phase == MatchController.Phase.MATCH_OVER
 	_hide_all_bubbles()
 	_hide_all_fists()
-	var lowering: Tween = null
-	for seat in seating.get_seats():
-		if seat.cup != null:
-			lowering = seat.cup.set_lifted(false)
-	if lowering != null and lowering.is_valid():
-		await lowering.finished
+	await _round_end.play(_last_result.winner if _last_result != null else null)
+	_last_result = null
+	if match_over:
+		_show_game_over()
+		return
 	for seat in seating.get_seats():
 		if not seat.is_player:
 			seat.pill_group.set_hidden(true)
 	runner.next_round()
+	_round_end.pop_in_tray()
+
+
+## The match is over: a box in the middle of the screen with Play again
+## (a new game, with the dip to white) and Title screen (not made yet).
+## Back (O) doesn't close it.
+func _show_game_over() -> void:
+	if _game_over_box != null:
+		_game_over_box.queue_free()
+	_game_over_box = option_box_scene.instantiate() as OptionBox
+	hud.add_child(_game_over_box)
+	_set_look_enabled(false)
+	_game_over_box.option_chosen.connect(_on_game_over_chosen)
+	var title := game_over_title % _name(_game_over_winner) if _game_over_winner != null and game_over_title.contains("%s") else game_over_title
+	var options: Array[Dictionary] = [
+		{"id": &"play_again", "text": play_again_text},
+		{"id": &"title_screen", "text": title_screen_text},
+	]
+	_game_over_box.open(options, title)
+	_game_over_box.reset_size()
+	_game_over_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+
+
+func _on_game_over_chosen(id: StringName) -> void:
+	match id:
+		&"play_again":
+			var box := _game_over_box
+			_game_over_box = null
+			if is_instance_valid(box):
+				box.close()
+			_game_over_winner = null
+			_set_look_enabled(true)
+			_new_game_with_dip()
+		&"title_screen":
+			var box := _game_over_box
+			_game_over_box = null
+			if is_instance_valid(box):
+				box.close()
+			_go_to_title()
+		OptionBox.BACK_ID:
+			# Back closes an OptionBox by itself; put the game-over box back.
+			_game_over_box = null
+			_show_game_over.call_deferred()
+
+
+## The stick turns the view, and things get outlined, only while no
+## game-over box is open.
+func _set_look_enabled(on: bool) -> void:
+	if seat_interaction != null and seat_interaction.camera != null:
+		seat_interaction.camera.look_enabled = on
+	if seat_interaction != null and seat_interaction.look_picker != null:
+		seat_interaction.look_picker.locked = not on
+		if not on:
+			seat_interaction.look_picker.clear_focus()
+
+
+## Dip to white, then load the title screen (which fades in from white).
+func _go_to_title() -> void:
+	var white := _white_overlay()
+	var fade := create_tween()
+	fade.tween_property(white, "color:a", 1.0, dip_in_seconds)
+	await fade.finished
+	get_tree().change_scene_to_file(title_scene_path)
+
+
+## New game: the screen fades to white, the table resets behind it (cups
+## down, new hands, new faces), then the white fades away.
+func _new_game_with_dip() -> void:
+	var white := _white_overlay()
+	var fade := create_tween()
+	fade.tween_property(white, "color:a", 1.0, dip_in_seconds)
+	await fade.finished
+	_hide_all_bubbles()
+	_hide_all_fists()
+	for seat in seating.get_seats():
+		if seat.cup != null:
+			seat.cup.set_lifted(false)
+		if not seat.is_player:
+			seat.pill_group.set_hidden(true)
+	runner.next_round()  # Starts a new match.
+	fade = create_tween()
+	fade.tween_interval(dip_hold_seconds)
+	fade.tween_callback(_round_end.pop_in_tray)  # New pills pop in as the white fades.
+	fade.tween_property(white, "color:a", 0.0, dip_out_seconds)
+	await fade.finished
+	white.visible = false
+
+
+## A white rectangle over the whole screen, above every other UI.
+func _white_overlay() -> ColorRect:
+	if _white == null:
+		var layer := CanvasLayer.new()
+		layer.name = "DipToWhite"
+		layer.layer = 100
+		add_child(layer)
+		_white = ColorRect.new()
+		_white.color = Color(dip_color.r, dip_color.g, dip_color.b, 0.0)
+		_white.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_white.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(_white)
+	_white.color = Color(dip_color.r, dip_color.g, dip_color.b, 0.0)
+	_white.visible = true
+	return _white
 
 
 # --- Helpers ---------------------------------------------------------------------
@@ -610,4 +1052,6 @@ func _name(contender: Contender) -> String:
 ## controller; the prompt and Continue box wait until it's free.
 func _ui_busy() -> bool:
 	return (seat_interaction != null and seat_interaction.is_busy()) \
-			or (bid_editor != null and bid_editor.is_editing())
+			or (bid_editor != null and bid_editor.is_editing()) \
+			or (_round_end != null and _round_end.is_playing()) \
+			or (_pause != null and _pause.is_open())
